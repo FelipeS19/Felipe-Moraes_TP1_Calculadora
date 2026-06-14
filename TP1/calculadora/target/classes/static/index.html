@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora REST</title>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --bg-color: #0f172a;
+            --text-color: #f8fafc;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.2) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(168, 85, 247, 0.2) 0px, transparent 50%);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 450px;
+            padding: 2.5rem;
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #a855f7, #6366f1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.subtitle {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #94a3b8;
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #cbd5e1;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 1rem;
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: var(--text-color);
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        button {
+            width: 100%;
+            padding: 1rem;
+            margin-top: 1rem;
+            background: linear-gradient(135deg, var(--primary), #8b5cf6);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -10px var(--primary);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .result-box {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.4s ease;
+        }
+
+        .result-box.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .result-label {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            margin-bottom: 0.5rem;
+        }
+
+        .result-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #34d399, #10b981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            word-break: break-all;
+        }
+
+        .error-value {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #ef4444;
+            -webkit-text-fill-color: #ef4444;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Calculadora API</h1>
+        <p class="subtitle">Calculadora API</p>
+
+        <form id="calcForm">
+            <div class="input-row">
+                <div class="form-group">
+                    <label for="numA">Valor A</label>
+                    <input type="number" id="numA" step="any" required placeholder="Ex: 10">
+                </div>
+                <div class="form-group">
+                    <label for="numB">Valor B</label>
+                    <input type="number" id="numB" step="any" required placeholder="Ex: 5">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="operation">Operação (Endpoint)</label>
+                <select id="operation">
+                    <option value="add">Adição (+)</option>
+                    <option value="subtract">Subtração (-)</option>
+                    <option value="multiply">Multiplicação (×)</option>
+                    <option value="divide">Divisão (÷)</option>
+                    <option value="power">Exponenciação (^)</option>
+                </select>
+            </div>
+
+            <button type="submit">Calcular via API</button>
+        </form>
+
+        <div class="result-box" id="resultBox">
+            <div class="result-label" id="resultEndpoint">Resultado</div>
+            <div class="result-value" id="resultValue">-</div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('calcForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const a = document.getElementById('numA').value;
+            const b = document.getElementById('numB').value;
+            const op = document.getElementById('operation').value;
+            
+            const resultBox = document.getElementById('resultBox');
+            const resultValue = document.getElementById('resultValue');
+            const resultEndpoint = document.getElementById('resultEndpoint');
+
+            resultBox.classList.remove('show');
+            resultValue.className = 'result-value';
+            
+            try {
+                const response = await fetch(`/${op}?a=${a}&b=${b}`, {
+                    method: 'GET'
+                });
+                
+                const data = await response.json();
+                
+                setTimeout(() => {
+                    if (data.error) {
+                        resultValue.className = 'result-value error-value';
+                        resultValue.textContent = data.error;
+                        resultEndpoint.textContent = `Erro no endpoint /${op}`;
+                    } else {
+                        resultValue.textContent = data.result;
+                        resultEndpoint.textContent = `Retorno de /${op}`;
+                    }
+                    resultBox.classList.add('show');
+                }, 150);
+
+            } catch (err) {
+                console.error(err);
+                setTimeout(() => {
+                    resultValue.className = 'result-value error-value';
+                    resultValue.textContent = "Erro na requisição";
+                    resultEndpoint.textContent = `Falha ao conectar`;
+                    resultBox.classList.add('show');
+                }, 150);
+            }
+        });
+    </script>
+</body>
+</html>
